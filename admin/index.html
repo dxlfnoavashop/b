@@ -58,7 +58,6 @@
   .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; align-items:start; margin-bottom:16px; }
   .card { background:var(--card); backdrop-filter:blur(3px); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px; }
   .cards .card { margin:0; }
-  .narrow { max-width:520px; }
   .hint { color:var(--dim); font-size:12.5px; margin:-6px 0 12px; }
   label { display:block; font-size:13px; font-weight:600; margin-bottom:12px; }
   label input, label select { display:block; width:100%; margin-top:6px; font-weight:400; }
@@ -166,13 +165,13 @@
       <div class="group">ภาพรวม</div>
       <button data-page="dash">หน้าหลัก</button>
       <button data-page="sales">ยอดขาย</button>
-      <div class="group">คีย์</div>
-      <button data-page="create">สร้างคีย์</button>
+      <div class="group">คีย์และสินค้า</div>
+      <button data-page="create">สร้างคีย์และลิงก์</button>
       <button data-page="keys">คีย์ทั้งหมด</button>
+      <div class="group">เวลา</div>
       <button data-page="expiry">เวลาคีย์</button>
+      <div class="group">ประวัติ</div>
       <button data-page="history">ประวัติการรัน</button>
-      <div class="group">สินค้า</div>
-      <button data-page="products">สินค้าและลิงก์</button>
       <div class="group">ลูกค้า</div>
       <button data-page="customers">รายชื่อลูกค้า</button>
       <button data-page="tickets" id="ticketNav">Ticket รอลบ</button>
@@ -210,8 +209,8 @@
     </section>
 
     <section data-view="create">
-      <h1>สร้างคีย์</h1>
-      <div class="narrow">
+      <h1>สร้างคีย์และลิงก์สินค้า</h1>
+      <div class="cards">
         <form class="card" id="create">
           <h2>สร้าง Key</h2>
           <label>App<select name="app"></select></label>
@@ -221,12 +220,6 @@
           <button class="btn-red">สร้าง Key</button>
           <div class="result" hidden></div>
         </form>
-      </div>
-    </section>
-
-    <section data-view="products">
-      <h1>สินค้าและลิงก์</h1>
-      <div class="narrow">
         <div class="card">
           <h2>⚡ สร้าง Launcher Link</h2>
           <form id="get">
