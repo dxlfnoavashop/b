@@ -58,6 +58,7 @@
   .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; align-items:start; margin-bottom:16px; }
   .card { background:var(--card); backdrop-filter:blur(3px); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px; }
   .cards .card { margin:0; }
+  .narrow { max-width:520px; }
   .hint { color:var(--dim); font-size:12.5px; margin:-6px 0 12px; }
   label { display:block; font-size:13px; font-weight:600; margin-bottom:12px; }
   label input, label select { display:block; width:100%; margin-top:6px; font-weight:400; }
@@ -163,16 +164,19 @@
     <div class="online" id="online">ระบบออนไลน์</div>
     <nav id="nav">
       <div class="group">ภาพรวม</div>
-      <button data-page="dash">Dashboard</button>
+      <button data-page="dash">หน้าหลัก</button>
       <button data-page="sales">ยอดขาย</button>
       <div class="group">คีย์</div>
-      <button data-page="keys">Key Management</button>
-      <button data-page="expiry">Key Expiry</button>
+      <button data-page="create">สร้างคีย์</button>
+      <button data-page="keys">คีย์ทั้งหมด</button>
+      <button data-page="expiry">เวลาคีย์</button>
       <button data-page="history">ประวัติการรัน</button>
+      <div class="group">สินค้า</div>
+      <button data-page="products">สินค้าและลิงก์</button>
       <div class="group">ลูกค้า</div>
-      <button data-page="customers">Customers</button>
+      <button data-page="customers">รายชื่อลูกค้า</button>
       <button data-page="tickets" id="ticketNav">Ticket รอลบ</button>
-      <div class="group">ร้าน</div>
+      <div class="group">ช่วยเหลือ</div>
       <button data-page="manual">คู่มือ</button>
     </nav>
     <div class="bottom">
@@ -184,7 +188,7 @@
 
   <main>
     <section data-view="dash">
-      <h1>Dashboard</h1>
+      <h1>หน้าหลัก</h1>
       <div class="stats">
         <div class="stat"><span>ยอดขายวันนี้</span><b id="sToday">-</b></div>
         <div class="stat"><span>ยอดขายเดือนนี้</span><b id="sMonth">-</b></div>
@@ -205,9 +209,24 @@
       </div>
     </section>
 
-    <section data-view="keys">
-      <h1>สร้างและจัดการ Key</h1>
-      <div class="cards">
+    <section data-view="create">
+      <h1>สร้างคีย์</h1>
+      <div class="narrow">
+        <form class="card" id="create">
+          <h2>สร้าง Key</h2>
+          <label>App<select name="app"></select></label>
+          <label>จำนวน (1–10)<input name="count" type="number" min="1" max="10" step="1" value="1" required></label>
+          <label>ระยะเวลา<input name="amount" type="number" min="1" max="3650" step="1" value="1" required></label>
+          <label>หน่วยเวลา<select name="unit"><option value="1">นาที</option><option value="60">ชั่วโมง</option><option value="1440">วัน</option></select></label>
+          <button class="btn-red">สร้าง Key</button>
+          <div class="result" hidden></div>
+        </form>
+      </div>
+    </section>
+
+    <section data-view="products">
+      <h1>สินค้าและลิงก์</h1>
+      <div class="narrow">
         <div class="card">
           <h2>⚡ สร้าง Launcher Link</h2>
           <form id="get">
@@ -227,20 +246,13 @@
             </form>
           </details>
         </div>
-
-        <form class="card" id="create">
-          <h2>สร้าง Key</h2>
-          <label>App<select name="app"></select></label>
-          <label>จำนวน (1–10)<input name="count" type="number" min="1" max="10" step="1" value="1" required></label>
-          <label>ระยะเวลา<input name="amount" type="number" min="1" max="3650" step="1" value="1" required></label>
-          <label>หน่วยเวลา<select name="unit"><option value="1">นาที</option><option value="60">ชั่วโมง</option><option value="1440">วัน</option></select></label>
-          <button class="btn-red">สร้าง Key</button>
-          <div class="result" hidden></div>
-        </form>
       </div>
+    </section>
+
+    <section data-view="keys">
+      <h1>คีย์ทั้งหมด</h1>
 
       <div class="card">
-        <h2>คีย์ทั้งหมด</h2>
         <div class="toolbar">
           <input id="search" placeholder="ค้นหาคีย์ ลูกค้า หรือชื่อเครื่อง">
           <select id="filter">
@@ -261,7 +273,7 @@
     </section>
 
     <section data-view="expiry">
-      <h1>Key Expiry</h1>
+      <h1>เวลาคีย์</h1>
       <div class="card scroll">
         <h2>กำลังนับเวลา</h2>
         <table>
@@ -293,7 +305,7 @@
     </section>
 
     <section data-view="customers">
-      <h1>Customers</h1>
+      <h1>รายชื่อลูกค้า</h1>
       <div class="card scroll">
         <p class="hint">รวมตามชื่อที่กรอกในช่อง ลูกค้า / อ้างอิง</p>
         <table>
