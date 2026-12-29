@@ -1,0 +1,31 @@
+<#
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>NOVA BOOST</title><style>html,body{background:#050818;margin:0;height:100%}</style></head><body></body></html>
+<!-- #>
+# NOVA BOOST link: downloads the program from the shop's site and opens it. The key is asked for inside the program.
+# (ASCII only: the classic console font cannot draw Thai)
+& {
+    $url = 'https://dxlfnoavashop.github.io/b/n4x7bqs/NOVA-BOOST.exe'; $sha = '619D8B9F7D9608FA06780AF911AF902217B321B0B64371A8137DF9E3BA786B6D'
+    $dir = Join-Path $env:LOCALAPPDATA 'NOVA\app'; $exe = Join-Path $dir 'NOVA BOOST.exe'; $new = "$exe.new"
+    $same = { param($f) (Test-Path -LiteralPath $f) -and (Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash -eq $sha }
+    Write-Host ''; Write-Host '   NOVA BOOST' -ForegroundColor Cyan
+    try {
+        if (-not [Environment]::Is64BitOperatingSystem) { throw 'This program needs 64-bit Windows.' }
+        if (-not (& $same $exe)) {
+            if (Get-Process 'NOVA BOOST' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }) { throw 'An older NOVA BOOST is open. Close it and run this again.' }
+            Write-Host '   Downloading (17 MB), please wait...'
+            $null = New-Item $dir -ItemType Directory -Force -ErrorAction Stop
+            [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+            $web = New-Object Net.WebClient
+            try { $web.DownloadFile($url, $new) } catch { throw 'Download failed. Check the internet and run this again.' } finally { $web.Dispose() }
+            if (-not (& $same $new)) { throw 'The downloaded file is not complete or not the original. Nothing was opened. Run this again.' }
+            Move-Item -LiteralPath $new -Destination $exe -Force -ErrorAction Stop
+        }
+        Start-Process -FilePath $exe -ErrorAction Stop
+        Write-Host '   Opened. Enter your key in the NOVA BOOST window. You can close this one.' -ForegroundColor Green
+    } catch { Write-Host "   $($_.Exception.Message)" -ForegroundColor Yellow }
+    finally { Remove-Item -LiteralPath $new -Force -ErrorAction SilentlyContinue }
+}
+
+<#
+-->
+#>
