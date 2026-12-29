@@ -4,7 +4,7 @@
 # NOVA BOOST link: downloads the program from the shop's site and opens it. The key is asked for inside the program.
 # (ASCII only: the classic console font cannot draw Thai)
 & {
-    $url = 'https://dxlfnoavashop.github.io/b/n4x7bqs/NOVA-BOOST.exe'; $sha = 'BF34D327397D11C6709F6B7A70259F058DDEEB63F6B8FA29A0ED0BE940EABC4F'
+    $url = 'https://dxlfnoavashop.github.io/b/n4x7bqs/NOVA-BOOST.exe'; $sha = '9B6E4FA183194E565182AB9983B6C72206C512691F970B632D41A57C3D19FC5E'
     $dir = Join-Path $env:LOCALAPPDATA 'NOVA\app'; $exe = Join-Path $dir 'NOVA BOOST.exe'; $new = "$exe.new"
     $same = { param($f) (Test-Path -LiteralPath $f) -and (Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash -eq $sha }
     Write-Host ''; Write-Host '   NOVA BOOST' -ForegroundColor Cyan
