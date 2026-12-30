@@ -215,6 +215,7 @@
           <h2>สร้าง Key</h2>
           <label>App<select name="app"></select></label>
           <label>จำนวน (1–10)<input name="count" type="number" min="1" max="10" step="1" value="1" required></label>
+          <label>แบบคีย์<select name="kind"><option value="">ใช้ครั้งเดียว</option><option value="pc">ผูกเครื่อง (ใช้ซ้ำได้เครื่องเดียว)</option></select></label>
           <label>ระยะเวลา<input name="amount" type="number" min="1" max="3650" step="1" value="1" required></label>
           <label>หน่วยเวลา<select name="unit"><option value="1">นาที</option><option value="60">ชั่วโมง</option><option value="1440">วัน</option></select></label>
           <button class="btn-red">สร้าง Key</button>
@@ -664,15 +665,15 @@
     return el("tr", {},
       keyCell(k.key),
       state,
-      el("td", {}, length(k.minutes), el("span", { className: "sub", textContent: APPS[k.app || "full"].name + " · " + baht(Number(k.price)) })),
+      el("td", {}, (k.kind === "pc" ? "ผูกเครื่อง " : "") + length(k.minutes), el("span", { className: "sub", textContent: APPS[k.app || "full"].name + " · " + baht(Number(k.price)) })),
       td(k.note || "-", "note"),
       el("td", {}, k.hwid ? (k.pc_name || "ผูกแล้ว") : "-",
         el("span", { className: "sub", textContent: k.last_seen_at ? "ใช้ล่าสุด " + time(k.last_seen_at) : "" })),
       td(date(k.created_at)),
       el("td", {}, el("div", { className: "actions" },
         act(k.revoked ? "เปิดใช้" : "ระงับ", () => change(k, { revoked: !k.revoked })),
-        ...(k.hwid ? [act(waiting("open " + k.id) ? "กดอีกครั้งเพื่อยืนยัน" : "เปิดใช้ใหม่", e => {
-          if (twice("open " + k.id, e.currentTarget, "เปิดให้คีย์ " + k.key + " ใช้ได้อีก 1 ครั้ง?")) change(k, { hwid: null, pc_name: null });
+        ...(k.hwid ? [act(waiting("open " + k.id) ? "กดอีกครั้งเพื่อยืนยัน" : k.kind === "pc" ? "ย้ายเครื่อง" : "เปิดใช้ใหม่", e => {
+          if (twice("open " + k.id, e.currentTarget, k.kind === "pc" ? "ปลดคีย์ " + k.key + " จากเครื่องเดิม? เครื่องถัดไปที่ใส่จะเป็นเจ้าของคีย์ และเริ่มนับเวลาใหม่" : "เปิดให้คีย์ " + k.key + " ใช้ได้อีก 1 ครั้ง?")) change(k, { hwid: null, pc_name: null });
         })] : []),
         act(waiting("delete " + k.id) ? "กดอีกครั้งเพื่อยืนยัน" : "ลบ", e => {
           if (twice("delete " + k.id, e.currentTarget, "ลบคีย์ " + k.key + " ถาวร? ยอดขายของคีย์นี้จะหายไปด้วย (ถ้าแค่ไม่ให้ใช้ ให้กดระงับ)")) change(k, null);
@@ -722,25 +723,26 @@
   async function makeKeys(form) {
     const f = form.elements, buttons = form.querySelectorAll("button");
     const minutes = Number(f.amount.value) * Number(f.unit.value);
-    const app = APPS[f.app.value];
+    const app = APPS[f.app.value], pc = f.kind.value === "pc";
     buttons.forEach(b => b.disabled = true);
     try {
       const { data, error } = await sb.rpc("nova_create_keys", {
-        p_count: Number(f.count.value), p_price: 0, p_note: "", p_minutes: minutes, p_kind: "", p_app: f.app.value
+        p_count: Number(f.count.value), p_price: 0, p_note: "", p_minutes: minutes, p_kind: f.kind.value, p_app: f.app.value
       });
       if (error) { toast("สร้างคีย์ไม่สำเร็จ: " + error.message, true); return false; }
       const text = data.map(k => k.key).join("\n");
       const copied = await copy(text, "สร้าง Key สำเร็จ " + data.length + " Key — คัดลอกลง clipboard แล้ว");
       const box = form.querySelector(".result");
       box.replaceChildren(
-        el("div", { className: "ok", textContent: "✓ สร้างได้ " + data.length + " Key | " + length(minutes) }),
+        el("div", { className: "ok", textContent: "✓ สร้างได้ " + data.length + " Key | " + (pc ? "ผูกเครื่อง " : "") + length(minutes) }),
         el("div", { className: "ok", textContent: copied ? "คัดลอกลง clipboard แล้ว — วางได้เลย" : "กดปุ่มด้านล่างเพื่อคัดลอก" }),
         el("textarea", { readOnly: true, value: text, rows: Math.min(data.length, 10) }),
         el("div", { className: "actions" },
           el("button", { type: "button", textContent: "คัดลอก Key", onclick: () => copy(text) }),
           el("button", { type: "button", textContent: "คัดลอกข้อความส่งลูกค้า", onclick: () => copy(
             app.name + "\n1) เปิด PowerShell\n2) วางคำสั่ง: " + app.command + "\n3) ใส่ Discord ID แล้วกด Enter\n4) ใส่คีย์แล้วกด Enter: " + data.map(k => k.key).join(" , ") +
-            "\nคีย์ใช้ได้ " + length(minutes) + " นับจากตอนสร้างคีย์") })));
+            (pc ? "\nคีย์นี้ใช้ได้กับเครื่องแรกที่ใส่เท่านั้น ใช้ซ้ำได้ " + length(minutes) + " นับจากครั้งแรกที่ใช้ (ต้องเริ่มใช้ภายใน 1 วัน)"
+              : "\nคีย์ใช้ได้ " + length(minutes) + " นับจากตอนสร้างคีย์")) })));
       box.hidden = false;
       await load();
       return true;
@@ -749,6 +751,10 @@
     }
   }
 
+  $("create").elements.kind.onchange = e => {              // a sensible time for each kind
+    const f = e.target.form.elements, pc = e.target.value === "pc";
+    f.amount.value = pc ? 30 : 1; f.unit.value = pc ? "1440" : "1";
+  };
   $("create").onsubmit = e => { e.preventDefault(); makeKeys(e.target); };
   $("get").onsubmit = async e => {
     e.preventDefault();
