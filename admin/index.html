@@ -158,7 +158,7 @@
 
 <div id="app" hidden>
   <aside>
-    <div class="brand">DXARVO · ORIX · ZENTO</div>
+    <div class="brand">NOVA BOOST · DXARVO · ZENTO</div>
     <input id="find" placeholder="ค้นหาคีย์  (Ctrl K)">
     <div class="online" id="online">ระบบออนไลน์</div>
     <nav id="nav">
@@ -405,18 +405,23 @@
   // products a key can be made for; the database checks which one a key may run
   const APPS = {
     full: { name: "DXARVO", command: "irm https://dxlfnoavashop.github.io/b/v5sbm58/ | iex" },
-    lite: { name: "ORIX", command: "irm https://dxlfnoavashop.github.io/b/8fmxq44/ | iex" },
+    lite: { name: "NOVA BOOST", command: "irm https://dxlfnoavashop.github.io/b/n4x7bqs/ | iex", window: true },   // was ORIX: same settings, same keys
     vision: { name: "ZENTO", command: "irm https://dxlfnoavashop.github.io/b/spttv62/ | iex" },
     junior: { name: "JUNIOR BOOST", command: "irm https://dxlfnoavashop.github.io/b/ptjt4dn/ | iex" },
   dxlfset: { name: "Dxlfset", command: "irm https://dxlfnoavashop.github.io/b/u3w9dkh/ | iex" },
   netra: { name: "NETRA", command: "irm https://dxlfnoavashop.github.io/b/skih46f/ | iex" },
   };
-  const DEFAULT_SCRIPTS = Object.values(APPS).map(a => ({ id: 0, ...a }));
+  // the old command of the same product, for a server that does not allow .exe files
+  const LITE_BACKUP = "NOVA BOOST (สำรอง ไม่ใช้ .exe)";
+  const withBoost = rows => rows.some(x => x.name === APPS.lite.name)
+    ? rows.map(x => x.name === "ORIX" ? { ...x, name: LITE_BACKUP } : x)
+    : rows.flatMap(x => x.name === "ORIX" ? [{ id: 0, name: APPS.lite.name, command: APPS.lite.command }, { ...x, name: LITE_BACKUP }] : [x]);
+  const DEFAULT_SCRIPTS = withBoost(Object.values(APPS).map(a => ({ id: 0, name: a === APPS.lite ? "ORIX" : a.name, command: a === APPS.lite ? "irm https://dxlfnoavashop.github.io/b/8fmxq44/ | iex" : a.command })));
   const STATUS = { new: "ยังไม่ใช้", active: "ใช้งานอยู่", expired: "หมดอายุ", revoked: "ระงับ" };
   const RESULT = { ok: ["รันได้", "active"], expired: ["หมดเวลา", "expired"], revoked: ["ถูกระงับ", "revoked"], other_pc: ["เครื่องอื่น", "revoked"], wrong_app: ["คีย์ผิดตัว", "revoked"], invalid: ["คีย์ผิด", "revoked"], used: ["คีย์ใช้แล้ว", "revoked"] };
 
   const $ = id => document.getElementById(id);
-  let keys = [], runs = [], scripts = DEFAULT_SCRIPTS, chosen = localStorage.getItem("nova-product"), sb = null;
+  let keys = [], runs = [], scripts = DEFAULT_SCRIPTS, chosen = (localStorage.getItem("nova-product") || "").replace(/^ORIX$/, "NOVA BOOST"), sb = null;
   const favs = new Set((localStorage.getItem("nova-fav") || "").split("\n").filter(Boolean));
 
   const el = (tag, props = {}, ...kids) => {
@@ -548,7 +553,7 @@
     runs = data;
     // a missing table must not take the rest of the page down
     const saved = await sb.from("nova_scripts").select("*").order("id", { ascending: true });
-    if (!saved.error && saved.data.length) scripts = saved.data;
+    if (!saved.error && saved.data.length) scripts = withBoost(saved.data);
     renderScripts();
     $("online").classList.remove("off");
     $("online").textContent = "ระบบออนไลน์";
@@ -740,7 +745,7 @@
         el("div", { className: "actions" },
           el("button", { type: "button", textContent: "คัดลอก Key", onclick: () => copy(text) }),
           el("button", { type: "button", textContent: "คัดลอกข้อความส่งลูกค้า", onclick: () => copy(
-            app.name + "\n1) เปิด PowerShell\n2) วางคำสั่ง: " + app.command + "\n3) ใส่ Discord ID แล้วกด Enter\n4) ใส่คีย์แล้วกด Enter: " + data.map(k => k.key).join(" , ") +
+            app.name + "\n1) เปิด PowerShell\n2) วางคำสั่ง: " + app.command + (app.window ? "\n3) รอหน้าต่างโปรแกรมเปิด แล้วใส่ Discord ID\n4) ใส่คีย์ในโปรแกรม: " : "\n3) ใส่ Discord ID แล้วกด Enter\n4) ใส่คีย์แล้วกด Enter: ") + data.map(k => k.key).join(" , ") +
             (pc ? "\nคีย์นี้ใช้ได้กับเครื่องแรกที่ใส่เท่านั้น ใช้ซ้ำได้ " + length(minutes) + " นับจากครั้งแรกที่ใช้ (ต้องเริ่มใช้ภายใน 1 วัน)"
               : "\nคีย์ใช้ได้ " + length(minutes) + " นับจากตอนสร้างคีย์")) })));
       box.hidden = false;
